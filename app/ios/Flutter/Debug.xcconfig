@@ -1,0 +1,6 @@
+#include "Generated.xcconfig"
+APP_ID = io.rmbg.gatewaySetup
+APP_NAME = Gateway setup
+APP_ICON = AppIcon
+// written by tool/testflight.sh while it builds a product
+#include? "Product.xcconfig"

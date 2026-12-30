@@ -1,0 +1,3 @@
+# Stable names for the soldered radios, by USB position (ttyUSB numbers change at boot)
+SUBSYSTEM=="tty", KERNELS=="2-1.2", SYMLINK+="radio-ble", ENV{ID_MM_DEVICE_IGNORE}="1"
+SUBSYSTEM=="tty", KERNELS=="2-1.3", SYMLINK+="radio-thread", ENV{ID_MM_DEVICE_IGNORE}="1", TAG+="systemd", ENV{SYSTEMD_WANTS}+="otbr-agent.service"

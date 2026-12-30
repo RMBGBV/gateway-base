@@ -1,0 +1,8 @@
+#!/bin/sh
+# Drop unsolicited inbound and forwarded traffic arriving over LTE
+for t in iptables-legacy ip6tables-legacy; do
+  $t -w -N LTE_IN 2>/dev/null; $t -w -F LTE_IN
+  $t -w -A LTE_IN -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+  $t -w -A LTE_IN -j DROP
+  for c in INPUT FORWARD; do $t -w -D $c -i ppp0 -j LTE_IN 2>/dev/null; $t -w -C $c -i ppp+ -j LTE_IN 2>/dev/null || $t -w -I $c -i ppp+ -j LTE_IN; done
+done

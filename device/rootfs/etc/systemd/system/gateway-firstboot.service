@@ -1,0 +1,11 @@
+[Unit]
+Description=Identity and data partition of this gateway
+Wants=dev-disk-by\x2dpartlabel-userdata.device
+After=dev-disk-by\x2dpartlabel-userdata.device systemd-remount-fs.service
+Before=ssh.service avahi-daemon.service gatewayd.service
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/gateway-firstboot
+[Install]
+WantedBy=multi-user.target

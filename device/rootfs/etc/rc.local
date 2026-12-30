@@ -1,0 +1,22 @@
+#!/bin/sh
+# Runs once at every start: powers the hardware and starts the board's own helpers.
+quiet() { "$@" >/dev/null 2>&1; }
+
+echo 0 > /proc/net/rtl8821cs/log_level           # the Wi-Fi driver fills the log otherwise
+
+quiet bg96_powerup.sh on                         # LTE modem
+quiet set_battery.sh                             # fuel gauge
+quiet cpc_ble.sh &                               # Bluetooth radio; stays running to watch it
+
+# otbr-agent does not start without these
+for list in deny-src allow-dst; do
+  ipset create -exist "otbr-ingress-$list" hash:net family inet6
+  ipset create -exist "otbr-ingress-$list-swap" hash:net family inet6
+done
+
+quiet export_zigbee_zwave_ble_gpio.sh            # takes the radios out of reset
+echo 1 > /sys/kernel/debug/regulator/vcc_host_vbus/enable   # power for the USB hub that they are on
+
+# USB debugging gives full access without a password: development images only
+if [ -e /etc/gateway/development ]; then quiet /etc/init.d/S50usbdevice start & fi
+exit 0

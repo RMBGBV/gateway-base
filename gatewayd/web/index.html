@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gateway setup</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>Gateway setup</h1><span id="serial"></span><button id="signout" class="quiet" hidden>Sign out</button></header>
+<main>
+<p id="message" role="alert" hidden></p>
+<form id="login" hidden>
+  <h2>Sign in</h2>
+  <label for="pin">Setup PIN <small>on the label under the gateway</small></label>
+  <input id="pin" inputmode="numeric" autocomplete="off" maxlength="8" required>
+  <button>Sign in</button>
+</form>
+<div id="app" hidden>
+  <section id="pending" class="notice" hidden>
+    <h2>Keep this connection?</h2>
+    <p>The gateway goes back to the old connection in <b id="left"></b> seconds.</p>
+    <button id="keep">Keep it</button> <button id="undo" class="quiet">Go back</button>
+  </section>
+  <section><h2 id="headline"></h2><p id="detail"></p><dl id="facts"></dl></section>
+  <form id="product" hidden><h2 id="productName"></h2><div id="fields"></div><button>Save</button></form>
+  <form id="uplink">
+    <h2>Connection</h2>
+    <label for="mode">Connect with</label>
+    <select id="mode"><option value="lte">Mobile network (LTE)</option><option value="wifi">Wi-Fi, LTE as backup</option><option value="ethernet">Ethernet, LTE as backup</option></select>
+    <div id="wifi" hidden>
+      <label for="ssid">Wi-Fi name</label><input id="ssid" list="networks" maxlength="32" autocomplete="off"><datalist id="networks"></datalist>
+      <label for="password">Wi-Fi password</label><input id="password" type="password" maxlength="63" autocomplete="off">
+    </div>
+    <button>Connect</button>
+  </form>
+  <form id="general">
+    <h2>General</h2>
+    <label for="name">Name <small>visible to anyone nearby over Bluetooth</small></label><input id="name" maxlength="24" autocomplete="off">
+    <label class="check"><input type="checkbox" id="thread"> Thread border router</label>
+    <label class="check"><input type="checkbox" id="battery"> Battery: charge it and keep running when unplugged</label>
+    <label for="color">Light ring when everything works</label>
+    <select id="color"><option value="green">Green</option><option value="teal">Teal</option><option value="white">White</option><option value="purple">Purple</option><option value="pink">Pink</option></select>
+    <label for="brightness">Ring brightness</label>
+    <select id="brightness"><option value="0">Off</option><option value="1">Dim</option><option value="2">Medium</option><option value="3">Bright</option></select>
+    <button>Save</button>
+  </form>
+  <section><h2>Finish</h2><p>Closes setup until the gateway is unplugged and plugged back in.</p><button id="finish">Finish setup</button> <button id="restart" class="quiet">Restart</button></section>
+</div>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

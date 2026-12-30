@@ -1,0 +1,84 @@
+openapi: 3.0.3
+info: {title: Gateway setup API, version: 0.3.0, description: Local HTTPS API used by the setup web page and app. Sign in with the setup PIN on the unit's label. The same requests also travel over Bluetooth, see gatewayd/link.go. Everything works only while setup is open, 5 minutes after power-on.}
+servers: [{url: 'https://gateway.local:8443'}]
+security: [{token: []}]
+paths:
+  /v1/info:
+    get: {operationId: getInfo, security: [], responses: {'200': {description: Unit identity, content: {application/json: {schema: {$ref: '#/components/schemas/Info'}}}}}}
+  /v1/session:
+    post:
+      operationId: signIn
+      security: []
+      requestBody: {required: true, content: {application/json: {schema: {type: object, required: [pin], properties: {pin: {type: string}}}}}}
+      responses:
+        '200': {description: Signed in, content: {application/json: {schema: {type: object, required: [token, expiresIn], properties: {token: {type: string}, expiresIn: {type: integer}}}}}}
+        '401': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+    delete: {operationId: signOut, responses: {'200': {description: Signed out}, '401': {$ref: '#/components/responses/Error'}}}
+  /v1/status:
+    get: {operationId: getStatus, responses: {'200': {description: Everything the setup screen shows, content: {application/json: {schema: {$ref: '#/components/schemas/Status'}}}}, '401': {$ref: '#/components/responses/Error'}}}
+  /v1/config:
+    patch:
+      operationId: updateConfig
+      requestBody: {required: true, content: {application/json: {schema: {type: object, additionalProperties: false, properties: {name: {type: string, maxLength: 24}, thread: {type: boolean}, battery: {type: boolean}, ring: {$ref: '#/components/schemas/Ring'}, fields: {type: object, description: 'Product settings by key; an empty value clears one.', additionalProperties: {type: string}}}}}}}
+      responses: {'200': {description: Saved, content: {application/json: {schema: {$ref: '#/components/schemas/Config'}}}}, '400': {$ref: '#/components/responses/Error'}, '409': {$ref: '#/components/responses/Error'}}
+  /v1/uplink:
+    put:
+      operationId: setUplink
+      description: Applies the change at once. It is undone unless confirmed within confirmWithin seconds.
+      requestBody: {required: true, content: {application/json: {schema: {type: object, required: [mode], properties: {mode: {type: string, enum: [lte, wifi, ethernet]}, wifi: {type: object, required: [ssid], properties: {ssid: {type: string}, password: {type: string, format: password}}}}}}}}
+      responses:
+        '200': {description: Waiting for confirmation, content: {application/json: {schema: {type: object, properties: {pending: {type: boolean}, confirmWithin: {type: integer}}}}}}
+        '400': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+        '422': {$ref: '#/components/responses/Error'}
+  /v1/uplink/confirm:
+    post: {operationId: confirmUplink, responses: {'200': {description: Kept, content: {application/json: {schema: {$ref: '#/components/schemas/Config'}}}}, '409': {$ref: '#/components/responses/Error'}}}
+  /v1/uplink/cancel:
+    post: {operationId: cancelUplink, responses: {'200': {description: Undone}, '409': {$ref: '#/components/responses/Error'}}}
+  /v1/wifi/networks:
+    get: {operationId: scanWifi, responses: {'200': {description: Networks in range, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/WifiNetwork'}}}}}}}
+  /v1/identify:
+    post: {operationId: identify, description: The LED ring shows a running white light for 8 seconds., responses: {'200': {description: Started}}}
+  /v1/restart:
+    post: {operationId: restart, description: Setup opens again afterwards., responses: {'200': {description: Restarting}}}
+  /v1/setup/finish:
+    post: {operationId: finishSetup, description: Closes setup until the next power-on., responses: {'200': {description: Closed}, '409': {$ref: '#/components/responses/Error'}}}
+  /v1/ble/devices:
+    get: {operationId: scanBle, description: Takes about 8 seconds., responses: {'200': {description: Devices heard, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/BleDevice'}}}}}, '409': {$ref: '#/components/responses/Error'}}}
+components:
+  securitySchemes: {token: {type: http, scheme: bearer}}
+  responses: {Error: {description: Problem, content: {application/json: {schema: {type: object, required: [error], properties: {error: {type: string}}}}}}}
+  schemas:
+    Info: {type: object, properties: {product: {type: string}, version: {type: string}, serial: {type: string}, name: {type: string}, setupOpen: {type: boolean}}}
+    Config: {type: object, properties: {name: {type: string}, uplink: {type: string, enum: [lte, wifi, ethernet]}, thread: {type: boolean}, battery: {type: boolean}, ring: {$ref: '#/components/schemas/Ring'}, fields: {type: object, additionalProperties: {type: string}}}}
+    Ring: {type: object, description: How the ring looks when all is well., required: [color, brightness], properties: {color: {type: string, enum: [green, teal, white, purple, pink]}, brightness: {type: integer, minimum: 0, maximum: 3}}}
+    Product:
+      type: object
+      description: Settings that the product adds. The app shows them without knowing what they mean.
+      properties:
+        id: {type: string}
+        name: {type: string}
+        fields: {type: array, items: {type: object, required: [key, label, type], properties: {key: {type: string}, label: {type: string}, help: {type: string}, type: {type: string, enum: [text, choice, bleDevice]}, pattern: {type: string}, required: {type: boolean}, options: {type: array, items: {type: object, properties: {value: {type: string}, label: {type: string}}}}}}}
+    WifiNetwork: {type: object, properties: {ssid: {type: string}, signalPercent: {type: integer}, secured: {type: boolean}}}
+    BleDevice: {type: object, properties: {address: {type: string}, name: {type: string}, rssi: {type: integer}}}
+    Status:
+      type: object
+      properties:
+        serial: {type: string}
+        name: {type: string}
+        product: {$ref: '#/components/schemas/Product'}
+        version: {type: string}
+        time: {type: string, format: date-time}
+        setup: {type: object, properties: {open: {type: boolean}, secondsLeft: {type: integer}}}
+        config: {$ref: '#/components/schemas/Config'}
+        uplink: {type: object, properties: {mode: {type: string}, active: {type: string}, online: {type: boolean}, usingBackup: {type: boolean}, problems: {type: object, additionalProperties: {type: string}}}}
+        pending: {type: object, properties: {uplink: {type: string}, secondsLeft: {type: integer}}}
+        hardware:
+          type: object
+          properties:
+            lte: {type: object, properties: {present: {type: boolean}, state: {type: string}, operator: {type: string}, technology: {type: string}, signalPercent: {type: integer}}}
+            bluetooth: {type: object, properties: {present: {type: boolean}, powered: {type: boolean}}}
+            thread: {type: object, properties: {present: {type: boolean}, state: {type: string}, networkName: {type: string}, routers: {type: integer}}}
+            battery: {type: object, properties: {present: {type: boolean}, percent: {type: integer}, status: {type: string}, temperatureC: {type: number}, pluggedIn: {type: boolean}}}
+            links: {type: array, items: {type: object, properties: {interface: {type: string}, up: {type: boolean}, address: {type: string}, hasRoute: {type: boolean}}}}

@@ -1,0 +1,9 @@
+[Unit]
+Description=Block unsolicited inbound traffic over LTE
+Before=NetworkManager.service ModemManager.service
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/gateway-firewall
+[Install]
+WantedBy=multi-user.target

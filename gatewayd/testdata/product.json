@@ -1,0 +1,10 @@
+{
+  "id": "example",
+  "name": "Example product",
+  "defaults": {"uplink": "lte", "ring": {"color": "white", "brightness": 1}},
+  "fields": [
+    {"key": "siteId", "label": "Site ID", "help": "Letters, numbers, - and _", "type": "text", "pattern": "[A-Za-z0-9_-]{1,32}", "required": true},
+    {"key": "sensor", "label": "Sensor", "type": "bleDevice"},
+    {"key": "interval", "label": "Send data", "type": "choice", "options": [{"value": "1m", "label": "Every minute"}, {"value": "1h", "label": "Every hour"}]}
+  ]
+}

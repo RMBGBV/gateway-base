@@ -1,0 +1,9 @@
+backups/
+*.key
+*.pem
+gatewayd/dist/
+.DS_Store
+secrets/
+image/out/
+app/ios/Flutter/Product.xcconfig
+app/ios/Runner/Assets.xcassets/ProductIcon.appiconset/

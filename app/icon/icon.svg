@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- The gateway and its light ring, pulsing blue for setup -->
+  <defs>
+    <radialGradient id="glow" cx="512" cy="512" r="512" gradientUnits="userSpaceOnUse">
+      <stop offset=".38" stop-color="#2f7bff" stop-opacity="0"/>
+      <stop offset=".62" stop-color="#2f7bff" stop-opacity=".5"/>
+      <stop offset=".98" stop-color="#2f7bff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ring" x1="0" y1="194" x2="0" y2="830" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#b9d6ff"/><stop offset="1" stop-color="#3d86ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="#10233f"/>
+  <rect width="1024" height="1024" fill="url(#glow)"/>
+  <circle cx="512" cy="512" r="318" fill="none" stroke="url(#ring)" stroke-width="44"/>
+  <circle cx="512" cy="512" r="84" fill="#fff"/>
+</svg>

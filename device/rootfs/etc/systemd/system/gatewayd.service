@@ -1,0 +1,33 @@
+[Unit]
+Description=Gateway setup and connection service
+After=dbus.service NetworkManager.service ModemManager.service gateway-firewall.service
+Wants=NetworkManager.service ModemManager.service
+StartLimitIntervalSec=0
+
+[Service]
+ExecStart=/usr/local/bin/gatewayd
+StateDirectory=gatewayd
+StateDirectoryMode=0700
+UMask=0077
+Restart=always
+RestartSec=3
+CapabilityBoundingSet=CAP_NET_ADMIN CAP_NET_RAW
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=-/sys/kernel/debug/bluetooth
+PrivateTmp=yes
+DevicePolicy=closed
+DeviceAllow=/dev/i2c-0 rw
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+
+[Install]
+WantedBy=multi-user.target

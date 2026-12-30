@@ -1,0 +1,21 @@
+#!/bin/sh
+# Gives each gateway its own identity and prepares the data partition. Safe to run at every start.
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+serial=$(sed -n 's/.*androidboot.serialno=\([^ ]*\).*/\1/p' /proc/cmdline)
+name=gateway-$(printf %s "$serial" | tail -c 6)
+[ ! -s /etc/gateway/hostname ] || name=$(cat /etc/gateway/hostname) # a product may choose another
+if [ -n "$serial" ] && [ "$(cat /etc/hostname)" != "$name" ]; then
+  echo "$name" > /etc/hostname; hostname "$name"
+  printf '127.0.0.1 localhost\n127.0.1.1 %s\n::1 localhost ip6-localhost ip6-loopback\n' "$name" > /etc/hosts
+fi
+[ -s /etc/ssh/ssh_host_ed25519_key ] || ssh-keygen -A
+
+data=$(realpath -e /dev/disk/by-partlabel/userdata) || exit 0
+# Format only when blkid is sure that nothing is there (2). Never format after an error.
+blkid -p "$data" >/dev/null 2>&1; [ $? = 2 ] && mkfs.ext4 -q -L userdata "$data"
+mkdir -p /f
+if ! mountpoint -q /f; then
+  e2fsck -p "$data" >/dev/null 2>&1
+  mount -o nodev,nosuid "$data" /f && resize2fs "$data" >/dev/null 2>&1
+fi
+exit 0
